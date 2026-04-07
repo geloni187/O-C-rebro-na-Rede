@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yoda AI 2026</title>
+    <!-- Biblioteca de PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0b0e11; color: white; display: flex; flex-direction: column; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .chat-container { width: 100%; max-width: 600px; background: #151921; border-radius: 15px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid #2d333b; }
+        h1 { color: #00ff88; text-align: center; font-size: 1.5rem; }
+        #output { height: 300px; overflow-y: auto; background: #0b0e11; padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #2d333b; line-height: 1.6; }
+        .input-area { display: flex; gap: 10px; }
+        input { flex: 1; padding: 12px; border-radius: 8px; border: none; background: #2d333b; color: white; outline: none; }
+        button { padding: 12px 20px; border-radius: 8px; border: none; background: #00ff88; color: #0b0e11; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #00cc6e; transform: scale(1.05); }
+        .btn-pdf { background: #00a2ff; margin-top: 10px; width: 100%; color: white; }
+    </style>
+</head>
+<body>
+
+    <h1>✨ Mestre Yoda AI - Versão 2026</h1>
+
+    <div class="chat-container">
+        <div id="output">Mestre Yoda aguardando sua dúvida técnica, ele está...</div>
+        
+        <div class="input-area">
+            <input type="text" id="pergunta" placeholder="Pergunte sobre APIs, Cloud, JS...">
+            <button onclick="enviar()">ENVIAR</button>
+        </div>
+
+        <button class="btn-pdf" onclick="baixarPDF()">📄 BAIXAR RESPOSTA EM PDF</button>
+    </div>
+
+    <script>
+        let ultimaResposta = "";
+
+        async function enviar() {
+            const pergunta = document.getElementById('pergunta').value;
+            const output = document.getElementById('output');
+            
+            if (!pergunta) return;
+
+            output.innerHTML += `<p style="color:#888"><b>Você:</b> ${pergunta}</p>`;
+            output.innerHTML += `<p id="loading"><i>⏳ Meditando...</i></p>`;
+            
+            try {
+                const res = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: pergunta })
+                });
+                
+                const data = await res.json();
+                document.getElementById('loading').remove();
+                
+                ultimaResposta = data.text;
+                output.innerHTML += `<p style="color:#00ff88"><b>Yoda:</b> ${ultimaResposta}</p>`;
+                output.scrollTop = output.scrollHeight;
+                document.getElementById('pergunta').value = "";
+            } catch (err) {
+                output.innerHTML += `<p style="color:red">Erro na conexão!</p>`;
+            }
+        }
+
+        function baixarPDF() {
+            if (!ultimaResposta) return alert("Nenhuma resposta para baixar!");
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setFontSize(18);
+            doc.text("Sabedoria do Mestre Yoda (2026)", 10, 20);
+            doc.setFontSize(12);
+            doc.text("Resposta gerada via IA do Google Gemini", 10, 30);
+            doc.line(10, 35, 200, 35);
+            
+            const splitText = doc.splitTextToSize(ultimaResposta, 180);
+            doc.text(splitText, 10, 50);
+            
+            doc.save(`Sabedoria_Yoda_${Date.now()}.pdf`);
+        }
+    </script>
+</body>
+</html>
